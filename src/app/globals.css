@@ -1,0 +1,807 @@
+:root {
+  color-scheme: dark;
+  --bg: #06070b;
+  --bg-elevated: rgba(13, 17, 26, 0.88);
+  --panel: rgba(14, 19, 29, 0.84);
+  --panel-strong: rgba(18, 24, 35, 0.95);
+  --line: rgba(161, 182, 212, 0.16);
+  --line-strong: rgba(161, 182, 212, 0.34);
+  --text: #f3eee5;
+  --muted: #9ea8ba;
+  --cyan: #81e6ff;
+  --gold: #f0bf6d;
+  --green: #8ff0bc;
+  --rose: #ff908a;
+  --shadow: 0 28px 80px rgba(0, 0, 0, 0.42);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-sans), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(129, 230, 255, 0.12), transparent 24%),
+    radial-gradient(circle at 85% 10%, rgba(240, 191, 109, 0.1), transparent 24%),
+    linear-gradient(180deg, #06070b 0%, #0a0d14 100%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), transparent 95%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0.6px, transparent 0.7px);
+  background-size: 10px 10px;
+  mix-blend-mode: soft-light;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.siteShell {
+  position: relative;
+  min-height: 100vh;
+  padding: 18px 24px 32px;
+}
+
+.siteHeader,
+.siteFooter,
+.mainFrame {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+}
+
+.siteHeader {
+  position: sticky;
+  top: 18px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(7, 9, 14, 0.74);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brandMark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(240, 191, 109, 0.45);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(240, 191, 109, 0.18), rgba(129, 230, 255, 0.08));
+  font-family: var(--font-mono), monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+}
+
+.brandText {
+  display: grid;
+}
+
+.brandText strong {
+  font-family: var(--font-display), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.brandText small {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.siteNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  color: var(--muted);
+}
+
+.siteNav a {
+  transition: color 140ms ease, transform 140ms ease;
+}
+
+.siteNav a:hover,
+.siteNav a:focus-visible,
+.brand:hover,
+.brand:focus-visible {
+  color: var(--cyan);
+}
+
+.navAction,
+.primaryAction,
+.secondaryAction,
+.ghostAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.navAction,
+.primaryAction {
+  border: 1px solid rgba(240, 191, 109, 0.45);
+  background: linear-gradient(135deg, rgba(240, 191, 109, 0.22), rgba(240, 191, 109, 0.05));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.secondaryAction,
+.ghostAction {
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text);
+}
+
+.navAction:hover,
+.primaryAction:hover,
+.secondaryAction:hover,
+.ghostAction:hover,
+.navAction:focus-visible,
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible,
+.ghostAction:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+}
+
+.buttonReset {
+  cursor: pointer;
+}
+
+.mainFrame {
+  padding: 42px 0 88px;
+}
+
+.siteFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.siteFooter p,
+.siteFooter span {
+  margin: 0;
+}
+
+.pageStack {
+  display: grid;
+  gap: 26px;
+}
+
+.panel {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(15, 19, 28, 0.94), rgba(10, 13, 19, 0.88));
+  box-shadow: var(--shadow);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04), transparent 30%);
+}
+
+.heroGrid,
+.sectionGrid,
+.detailGrid,
+.formLayout,
+.reportGrid {
+  display: grid;
+  gap: 22px;
+}
+
+.heroGrid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+}
+
+.sectionGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.detailGrid,
+.reportGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.formLayout {
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+}
+
+.heroPanel,
+.evidencePanel,
+.stackedPanel,
+.formPanel,
+.detailPanel,
+.pageIntro,
+.calloutPanel,
+.reportHero {
+  padding: 30px;
+}
+
+.heroCopy {
+  display: grid;
+  gap: 22px;
+  min-height: 100%;
+}
+
+.pageIntro {
+  display: grid;
+  gap: 12px;
+}
+
+.kicker,
+.fieldLabel,
+.cardIndex,
+.panelTopline {
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}
+
+.heroPanel h1,
+.pageIntro h1,
+.reportHero h1,
+.sectionHeading h2,
+.featureCard h2,
+.calloutPanel h2 {
+  margin: 0;
+  font-family: var(--font-display), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-weight: 600;
+  line-height: 0.96;
+}
+
+.heroPanel h1,
+.pageIntro h1,
+.reportHero h1 {
+  font-size: clamp(3rem, 7vw, 5.8rem);
+  max-width: 12ch;
+}
+
+.sectionHeading h2,
+.featureCard h2,
+.calloutPanel h2 {
+  font-size: clamp(1.7rem, 2.8vw, 2.6rem);
+}
+
+.lede,
+.panel p,
+.panel li {
+  color: var(--muted);
+  line-height: 1.75;
+}
+
+.lede {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 1.08rem;
+}
+
+.shortLede {
+  max-width: 60ch;
+}
+
+.actionRow,
+.formActions,
+.statusBadgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.resultBlock {
+  display: grid;
+  gap: 14px;
+}
+
+.resultBlock p {
+  margin: 0;
+}
+
+.resultBlock pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.82rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.signalStrip,
+.metricList,
+.signalGrid,
+.comparisonGrid {
+  display: grid;
+  gap: 14px;
+}
+
+.signalStrip {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-top: 10px;
+}
+
+.signalStrip div,
+.metricList div,
+.signalCard,
+.comparisonGrid div {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.signalStrip span,
+.metricList span,
+.signalCard span,
+.comparisonGrid span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.signalStrip strong,
+.metricList strong,
+.signalCard strong,
+.comparisonGrid strong,
+.verdictBlock strong {
+  font-size: 1rem;
+}
+
+.evidencePanel {
+  display: grid;
+  gap: 22px;
+}
+
+.panelTopline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--green);
+  box-shadow: 0 0 20px rgba(143, 240, 188, 0.65);
+}
+
+.scoreDial {
+  display: grid;
+  place-items: center;
+  width: 176px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(129, 230, 255, 0.24);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(129, 230, 255, 0.16), transparent 46%),
+    conic-gradient(from 180deg, rgba(129, 230, 255, 0.4), rgba(240, 191, 109, 0.75), rgba(129, 230, 255, 0.2));
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.36);
+}
+
+.scoreDial span {
+  font-family: var(--font-display), "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.scoreDial small {
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-align: center;
+  font-size: 0.72rem;
+}
+
+.largeDial {
+  width: 204px;
+}
+
+.verdictBlock {
+  display: grid;
+  gap: 12px;
+}
+
+.verdictBlock div {
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.evidenceList,
+.compactList,
+.timelineList {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.evidenceList li,
+.compactList li,
+.timelineList li {
+  padding-left: 4px;
+}
+
+.compactList {
+  display: grid;
+  gap: 12px;
+}
+
+.featureCard {
+  display: grid;
+  gap: 12px;
+  padding: 28px;
+}
+
+.cardIndex {
+  margin: 0;
+}
+
+.sectionHeading {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.laneTable {
+  display: grid;
+  gap: 12px;
+}
+
+.laneRow,
+.timelineEntry,
+.evidenceRow {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.laneRow {
+  grid-template-columns: minmax(160px, 0.45fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.laneRow span,
+.timelineEntry h3,
+.evidenceRow h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.laneRow p,
+.timelineEntry p,
+.evidenceRow p {
+  margin: 0;
+}
+
+.accentPanel {
+  background: linear-gradient(180deg, rgba(21, 16, 10, 0.96), rgba(17, 14, 11, 0.9));
+}
+
+.timelineList {
+  display: grid;
+  gap: 16px;
+}
+
+.timelineList li {
+  position: relative;
+  padding-left: 10px;
+}
+
+.calloutPanel,
+.reportHero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.formPanel {
+  display: grid;
+  gap: 20px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.fieldGroup {
+  display: grid;
+  gap: 10px;
+}
+
+.fieldGroupWide {
+  grid-column: span 2;
+}
+
+.fieldGroup span {
+  color: var(--text);
+  font-size: 0.94rem;
+}
+
+.fieldGroup input,
+.fieldGroup select,
+.fieldGroup textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.fieldGroup textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.fieldGroup input:focus,
+.fieldGroup select:focus,
+.fieldGroup textarea:focus {
+  outline: none;
+  border-color: rgba(129, 230, 255, 0.58);
+  box-shadow: 0 0 0 4px rgba(129, 230, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rangeField {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.rangeField input {
+  min-height: auto;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  accent-color: var(--gold);
+  background: transparent;
+}
+
+.asideStack,
+.timelineRail,
+.evidenceRows {
+  display: grid;
+  gap: 20px;
+}
+
+.detailPanel p,
+.reportHero p {
+  margin: 0;
+}
+
+.reportHero {
+  align-items: flex-end;
+}
+
+.scoreSummary {
+  display: grid;
+  justify-items: end;
+  gap: 16px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.statusWarn {
+  color: var(--rose);
+  border-color: rgba(255, 144, 138, 0.34);
+}
+
+.statusPass {
+  color: var(--green);
+  border-color: rgba(143, 240, 188, 0.34);
+}
+
+.reportGrid {
+  align-items: start;
+}
+
+.comparisonGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.signalGrid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.monoLine {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.strength {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+}
+
+.strengthHigh {
+  background: rgba(255, 144, 138, 0.12);
+  color: var(--rose);
+}
+
+.strengthMedium {
+  background: rgba(240, 191, 109, 0.12);
+  color: var(--gold);
+}
+
+.strengthWatch {
+  background: rgba(129, 230, 255, 0.12);
+  color: var(--cyan);
+}
+
+.reportActions {
+  margin-bottom: 8px;
+}
+
+@media (max-width: 1080px) {
+  .heroGrid,
+  .detailGrid,
+  .formLayout,
+  .reportGrid,
+  .sectionGrid,
+  .signalGrid,
+  .comparisonGrid,
+  .signalStrip {
+    grid-template-columns: 1fr;
+  }
+
+  .siteHeader,
+  .siteFooter,
+  .calloutPanel,
+  .reportHero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .scoreSummary {
+    justify-items: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .siteShell {
+    padding: 14px 14px 28px;
+  }
+
+  .siteHeader {
+    border-radius: 26px;
+  }
+
+  .siteNav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 0.92rem;
+  }
+
+  .mainFrame {
+    padding-top: 28px;
+  }
+
+  .heroPanel h1,
+  .pageIntro h1,
+  .reportHero h1 {
+    font-size: clamp(2.4rem, 12vw, 4rem);
+  }
+
+  .fieldGrid,
+  .laneRow {
+    grid-template-columns: 1fr;
+  }
+
+  .fieldGroupWide {
+    grid-column: span 1;
+  }
+
+  .heroPanel,
+  .evidencePanel,
+  .stackedPanel,
+  .formPanel,
+  .detailPanel,
+  .pageIntro,
+  .calloutPanel,
+  .reportHero {
+    padding: 24px;
+  }
+}
