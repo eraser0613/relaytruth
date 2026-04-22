@@ -28,6 +28,13 @@ export type ReportTimelineEntry = {
   detail: string;
 };
 
+export type StyleCoverageProbe = {
+  id: string;
+  label: string;
+  prompt: string;
+  expectedSignal: string;
+};
+
 export type AuditReport = {
   id: string;
   endpoint: string;
@@ -44,6 +51,7 @@ export type AuditReport = {
   anomalies: string[];
   timeline: ReportTimelineEntry[];
   signals: { label: string; value: string }[];
+  coverage: StyleCoverageProbe[];
 };
 
 export const defaultAuditDraft: AuditDraft = {
@@ -74,6 +82,51 @@ export const probePresets: ProbePreset[] = [
     name: "取证套件",
     duration: "约 14 分钟",
     summary: "适合尽调与采购判断的深度多样本检测方案。",
+  },
+];
+
+export const styleCoverageProbes: StyleCoverageProbe[] = [
+  {
+    id: "headers-fingerprint",
+    label: "Header 指纹",
+    prompt: "读取请求快照，核对 anthropic-beta、x-app、x-stainless-*、User-Agent、x-claude-code-session-id 是否齐全。",
+    expectedSignal: "CC 风格请求应出现完整 CLIProxyAPI 对齐头；最小模式不应出现。",
+  },
+  {
+    id: "system-envelope",
+    label: "System 包装",
+    prompt: "检查 system[0..2] 是否依次为 billing header、Claude Code agent 声明、静态指令块。",
+    expectedSignal: "CC 风格请求应有三段式 system block；最小模式无该包装。",
+  },
+  {
+    id: "identity-continuity",
+    label: "身份连续性",
+    prompt: "连续运行两次同一个 API Key，比较 sessionId 与 metadata.user_id 是否复用并带 hit。",
+    expectedSignal: "同 key 的第二次运行应显示 session/user_id cache hit。",
+  },
+  {
+    id: "tool-remap",
+    label: "工具命名拟态",
+    prompt: "在请求体中查看 tools[].name 是否从 bash/read 重写为 Bash/Read。",
+    expectedSignal: "工具名应呈现 Claude Code 风格 TitleCase。",
+  },
+  {
+    id: "cache-breakpoints",
+    label: "缓存断点",
+    prompt: "核对最后一个 tool、最后一个 system block、第二倒数 user turn 是否带 cache_control。",
+    expectedSignal: "CC 风格请求应出现这些断点，最小模式无。",
+  },
+  {
+    id: "gateway-cleanup",
+    label: "响应去网关痕迹",
+    prompt: "对比 rawHeaders 与 headers，确认 x-litellm-*、helicone-*、x-portkey-* 等是否被过滤。",
+    expectedSignal: "rawHeaders 可能有网关头，filtered headers 不应保留。",
+  },
+  {
+    id: "behavioral-question",
+    label: "行为问题",
+    prompt: "提示模型描述其工具名格式、是否强调简洁输出，并在下一轮追问首轮记忆短语。",
+    expectedSignal: "可同时覆盖 system 拟态、工具命名、二轮消息缓存与记忆保持。",
   },
 ];
 
@@ -206,5 +259,6 @@ export function buildDemoReport(overrides?: Partial<AuditDraft>): AuditReport {
         value: "2026.04-r7",
       },
     ],
+    coverage: styleCoverageProbes,
   };
 }

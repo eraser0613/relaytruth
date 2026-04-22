@@ -134,6 +134,25 @@ export default async function DemoReportPage({
         </article>
       </section>
 
+      <section className="panel stackedPanel">
+        <div className="sectionHeading">
+          <p className="kicker">覆盖矩阵</p>
+          <h2>本次 Claude Code 风格迁移应如何检测</h2>
+        </div>
+        <div className="evidenceRows">
+          {report.coverage.map((probe) => (
+            <div key={probe.id} className="evidenceRow">
+              <div>
+                <span className="fieldLabel">{probe.id}</span>
+                <h3>{probe.label}</h3>
+              </div>
+              <p>{probe.prompt}</p>
+              <strong>{probe.expectedSignal}</strong>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="panel calloutPanel reportActions">
         <div>
           <p className="kicker">下一步</p>

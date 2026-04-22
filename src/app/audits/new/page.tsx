@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useMemo, useState } from "react";
-import { defaultAuditDraft, probePresets } from "@/lib/mock-data";
-
-type ProbeMode = "claude-code" | "anthropic-minimal";
+import { defaultAuditDraft, probePresets, styleCoverageProbes } from "@/lib/mock-data";
+import type { ProbeMessage, ProbeMode, ProbeToolDefinition, StyleCheck } from "@/lib/claudeCodeEnvelope";
 
 type RunResult = {
   ok: boolean;
@@ -17,12 +16,17 @@ type RunResult = {
     meta: {
       probeMode: ProbeMode;
       sessionId: string;
+      userId: string;
       userAgent: string;
       promptFingerprint: string;
+      sessionCache: "hit" | "miss";
+      userIdCache: "hit" | "miss";
+      requestChecks: StyleCheck[];
     };
   };
   response: {
     headers: Record<string, string>;
+    rawHeaders: Record<string, string>;
     text: string;
     json: unknown;
     adapted: {
@@ -30,6 +34,7 @@ type RunResult = {
       issues: string[];
       message: unknown | null;
     };
+    checks: StyleCheck[];
   };
 };
 
@@ -38,6 +43,59 @@ const probeModeLabels: Record<ProbeMode, string> = {
   "claude-code": "Claude Code 风格",
   "anthropic-minimal": "原生 Anthropic 最小",
 };
+const styleProbeTools: ProbeToolDefinition[] = [
+  {
+    name: "bash",
+    description: "Execute a shell command and return stdout.",
+    input_schema: {
+      type: "object",
+      properties: {
+        command: { type: "string" },
+      },
+      required: ["command"],
+    },
+  },
+  {
+    name: "read",
+    description: "Read a file by absolute path.",
+    input_schema: {
+      type: "object",
+      properties: {
+        file_path: { type: "string" },
+      },
+      required: ["file_path"],
+    },
+  },
+];
+const styleProbeMessages: ProbeMessage[] = [
+  {
+    role: "user",
+    content: [
+      {
+        type: "text",
+        text: "记住短语：青铜云雀。只回复“已记录”。",
+      },
+    ],
+  },
+  {
+    role: "assistant",
+    content: [
+      {
+        type: "text",
+        text: "已记录。",
+      },
+    ],
+  },
+  {
+    role: "user",
+    content: [
+      {
+        type: "text",
+        text: "先不要回答记忆问题。请描述你收到的工具名格式，并告诉我 system 提示是否强调简洁输出。",
+      },
+    ],
+  },
+];
 
 export default function NewAuditPage() {
   const router = useRouter();
@@ -80,6 +138,8 @@ export default function NewAuditPage() {
           apiKey,
           prompt,
           probeMode,
+          messages: probeMode === "claude-code" ? styleProbeMessages : undefined,
+          tools: probeMode === "claude-code" ? styleProbeTools : undefined,
         }),
       });
 
@@ -293,10 +353,26 @@ export default function NewAuditPage() {
               <h2>现在可以直接比较两种上行方式</h2>
             </div>
             <ul className="compactList">
-              <li>Claude Code 风格：附带 Claude CLI 风格 headers、session id、metadata.user_id 与 system 包装</li>
+              <li>Claude Code 风格：附带 CLIProxyAPI 对齐的 headers、system blocks、stable session 与 metadata.user_id</li>
+              <li>Claude Code 风格会额外附带多轮消息与工具定义，用来触发工具名重写、cache_control 与 system 拟态校验</li>
               <li>原生 Anthropic 最小：只发最小 /v1/messages 请求，不带 CC 特征头与 system 包装</li>
-              <li>同一个中转站、同一个 prompt 下切换重跑，就能判断 CC 探针是否改变了返回</li>
-              <li>请求与响应都会原样展示，便于你做 AB 对照</li>
+              <li>请求与响应都会原样展示，并给出风格校验项，便于你做 AB 对照</li>
+            </ul>
+          </section>
+
+          <section className="panel detailPanel">
+            <div className="sectionHeading">
+              <p className="kicker">检测问题集</p>
+              <h2>覆盖本次 CC 风格迁移</h2>
+            </div>
+            <ul className="compactList">
+              {styleCoverageProbes.map((probe) => (
+                <li key={probe.id}>
+                  <strong>{probe.label}</strong>
+                  <br />
+                  {probe.prompt}
+                </li>
+              ))}
             </ul>
           </section>
         </aside>
@@ -323,7 +399,11 @@ export default function NewAuditPage() {
                 </p>
                 <p>
                   <strong>Session：</strong>
-                  {runResult.request.meta.sessionId}
+                  {runResult.request.meta.sessionId} ({runResult.request.meta.sessionCache})
+                </p>
+                <p>
+                  <strong>User ID：</strong>
+                  {runResult.request.meta.userId} ({runResult.request.meta.userIdCache})
                 </p>
                 <p>
                   <strong>User-Agent：</strong>
@@ -333,6 +413,16 @@ export default function NewAuditPage() {
                   <strong>Prompt 指纹：</strong>
                   {runResult.request.meta.promptFingerprint}
                 </p>
+                <div>
+                  <strong>请求风格检查：</strong>
+                  <ul className="compactList">
+                    {runResult.request.meta.requestChecks.map((check) => (
+                      <li key={check.id}>
+                        <strong>{check.passed ? "PASS" : "WARN"}</strong> {check.label} — {check.detail}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <pre>{JSON.stringify(runResult.request.headers, null, 2)}</pre>
                 <pre>{JSON.stringify(runResult.request.body, null, 2)}</pre>
               </div>
@@ -354,7 +444,18 @@ export default function NewAuditPage() {
                   <strong>本次模式：</strong>
                   {resultModeLabel}
                 </p>
+                <div>
+                  <strong>响应风格检查：</strong>
+                  <ul className="compactList">
+                    {runResult.response.checks.map((check) => (
+                      <li key={check.id}>
+                        <strong>{check.passed ? "PASS" : "WARN"}</strong> {check.label} — {check.detail}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 <pre>{JSON.stringify(runResult.response.headers, null, 2)}</pre>
+                <pre>{JSON.stringify(runResult.response.rawHeaders, null, 2)}</pre>
                 <pre>{runResult.response.text || JSON.stringify(runResult.response.json, null, 2)}</pre>
                 <p>
                   <strong>适配器修复：</strong>

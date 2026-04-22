@@ -3,7 +3,11 @@ import { adaptAnthropicResponse } from "@/lib/anthropicResponseAdapter";
 import {
   buildAnthropicMinimalEnvelope,
   buildClaudeCodeEnvelope,
+  buildResponseChecks,
+  filterGatewayResponseHeaders,
+  type ProbeMessage,
   type ProbeMode,
+  type ProbeToolDefinition,
 } from "@/lib/claudeCodeEnvelope";
 
 export async function POST(request: Request) {
@@ -15,6 +19,8 @@ export async function POST(request: Request) {
       requestModel?: string;
       prompt?: string;
       probeMode?: ProbeMode;
+      messages?: ProbeMessage[];
+      tools?: ProbeToolDefinition[];
     };
 
     if (!payload.endpoint || !payload.apiKey || !payload.claimedModel || !payload.requestModel) {
@@ -33,6 +39,8 @@ export async function POST(request: Request) {
       baseUrl: payload.endpoint,
       requestModel: payload.requestModel,
       claimedModel: payload.claimedModel,
+      messages: payload.messages,
+      tools: payload.tools,
     };
 
     const envelope =
@@ -55,6 +63,8 @@ export async function POST(request: Request) {
     }
 
     const adapted = adaptAnthropicResponse(parsed);
+    const { raw: rawHeaders, filtered: filteredHeaders } = filterGatewayResponseHeaders(upstream.headers);
+    const responseChecks = buildResponseChecks(rawHeaders, filteredHeaders);
 
     return NextResponse.json({
       ok: upstream.ok,
@@ -66,10 +76,12 @@ export async function POST(request: Request) {
         meta: envelope.meta,
       },
       response: {
-        headers: Object.fromEntries(upstream.headers.entries()),
+        headers: filteredHeaders,
+        rawHeaders,
         text: rawText,
         json: parsed,
         adapted,
+        checks: responseChecks,
       },
     });
   } catch (error) {

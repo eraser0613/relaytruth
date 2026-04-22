@@ -48,6 +48,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
               <Link href="/">总览</Link>
               <Link href="/audits/new">新建检测</Link>
               <Link href="/reports/demo">示例报告</Link>
+              <Link href="/studio">对话</Link>
             </nav>
 
             <Link href="/audits/new" className="navAction">
